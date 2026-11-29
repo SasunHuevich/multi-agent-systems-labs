@@ -2,7 +2,26 @@
 
 set -e
 
-docker build -t mac-labs .
+if [ -z "$1" ]; then
+  echo "Использование: $0 <номер_задачи>"
+  echo "Пример: $0 1"
+  exit 1
+fi
+
+TASK="$1"
+TASK_DIR="task_${TASK}/src"
+
+if [ ! -d "$TASK_DIR" ]; then
+  echo "Ошибка: папка $TASK_DIR не найдена"
+  exit 1
+fi
+
+if [ ! -f "$TASK_DIR/Main.java" ]; then
+  echo "Ошибка: файл $TASK_DIR/Main.java не найден"
+  exit 1
+fi
+
+docker build --build-arg TASK="$TASK" -t mac-labs .
 
 export DISPLAY=:0
 
